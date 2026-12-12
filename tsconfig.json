@@ -1,33 +1,41 @@
 {
-    "compilerOptions": {
-        // General
-        "jsx": "preserve",
-        "jsxImportSource": "solid-js",
-        "target": "ES2022",
+  "compilerOptions": {
+    // General
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "target": "ES2022",
 
-        // Modules
-        "allowSyntheticDefaultImports": true,
-        "esModuleInterop": true,
-        "isolatedModules": true,
-        "module": "ESNext",
-        "moduleResolution": "bundler",
-        "noEmit": true,
-        "resolveJsonModule": true,
+    // Modules
+    "allowImportingTsExtensions": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "resolveJsonModule": true,
 
-        // Type Checking & Safety
-        "strict": true,
-        "forceConsistentCasingInFileNames": true,
-        "types": ["vite/client"],
+    // Type Checking & Safety
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["vite/client", "node"],
 
-        // Paths
-        "baseUrl": ".",
-        "paths": {
-            "@/*": ["src/*"]
-        },
-
-        // Libs
-        "lib": ["ES2022", "DOM", "DOM.Iterable"]
+    // Paths
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
     },
-    "include": ["src/**/*.ts", "src/**/*.tsx"],
-    "exclude": ["node_modules", "dist"]
+
+    // Libs
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tests/**/*.ts",
+    "scripts/**/*.ts",
+    "vite.config.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
 }

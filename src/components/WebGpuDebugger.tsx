@@ -369,8 +369,7 @@ export const WebGpuDebugger: Component<Props> = (props) => {
                 Chrome / Edge / Brave
               </div>
               <p class="mt-1 text-muted leading-normal">
-                Open{" "}
-                <span class="text-accent">chrome://settings/system</span>,
+                Open <span class="text-accent">chrome://settings/system</span>,
                 enable{" "}
                 <em>&ldquo;Use graphics acceleration when available&rdquo;</em>,
                 and relaunch. Inspect{" "}
@@ -380,9 +379,8 @@ export const WebGpuDebugger: Component<Props> = (props) => {
             <div class="rounded border border-border/60 bg-surface/70 p-2.5">
               <div class="font-semibold text-foreground">Firefox</div>
               <p class="mt-1 text-muted leading-normal">
-                Open{" "}
-                <span class="text-accent">about:preferences#general</span> →{" "}
-                <em>Performance</em> and enable{" "}
+                Open <span class="text-accent">about:preferences#general</span>{" "}
+                → <em>Performance</em> and enable{" "}
                 <em>&ldquo;Use hardware acceleration when available&rdquo;</em>.
                 Check <span class="text-live">about:support</span>.
               </p>

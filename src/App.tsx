@@ -1,16 +1,12 @@
-import {
-  createMemo,
-  createSignal,
-  For,
-  onMount,
-} from "solid-js";
+import { createMemo, createSignal, For, onMount } from "solid-js";
 import "./index.css";
 import { AppTile } from "@/components/AppTile";
 import { ScrambleText } from "@/components/ScrambleText";
 import { WebGpuDebugger } from "@/components/WebGpuDebugger";
-import type { App, ContentData } from "@/types/content";
+import type { ContentData } from "@/types/content";
 import { usePerformanceTier } from "@/hooks/usePerformanceTier";
 import { useTheme } from "@/hooks/useTheme";
+import { buildShelves, countShelfApps } from "@/lib/catalog";
 
 export default function App() {
   const [telemetry] = usePerformanceTier();
@@ -55,35 +51,9 @@ export default function App() {
 
   const apps = () => content()?.apps ?? [];
 
-  // Categories in first-seen order — content.json controls the shelf order
-  const categories = createMemo(() => {
-    const seen: string[] = [];
-    for (const app of apps()) {
-      if (!seen.includes(app.category)) seen.push(app.category);
-    }
-    return seen;
-  });
+  const shelves = createMemo(() => buildShelves(apps(), query()));
 
-  const matchesQuery = (app: App) => {
-    const q = query().trim().toLowerCase();
-    if (!q) return true;
-    return [app.name, app.tagline, app.category, ...(app.tags ?? [])].some(
-      (field) => field.toLowerCase().includes(q),
-    );
-  };
-
-  const shelves = createMemo(() =>
-    categories()
-      .map((category) => ({
-        category,
-        apps: apps().filter(
-          (app) => app.category === category && matchesQuery(app),
-        ),
-      }))
-      .filter((shelf) => shelf.apps.length > 0),
-  );
-
-  const visibleCount = () => shelves().reduce((n, s) => n + s.apps.length, 0);
+  const visibleCount = () => countShelfApps(shelves());
 
   return (
     <div class="min-h-screen bg-background text-foreground">
@@ -143,7 +113,7 @@ export default function App() {
               {/* Theme Toggle */}
               <button
                 type="button"
-                onclick={toggleTheme}
+                onClick={toggleTheme}
                 class="rounded-full p-2 text-muted transition-colors hover:bg-muted/10 hover:text-foreground focus-visible:outline-none"
                 aria-label={`Switch to ${
                   theme() === "light" ? "dark" : "light"
@@ -223,16 +193,20 @@ export default function App() {
         {/* Loading skeleton */}
         {!content() && !error() && (
           <div class="space-y-10 py-8" aria-label="Loading">
-            {[0, 1].map(() => (
-              <div>
-                <div class="mb-4 h-4 w-24 animate-pulse rounded bg-muted/10" />
-                <div class="-mx-6 flex gap-4 overflow-hidden px-6">
-                  {[0, 1, 2].map(() => (
-                    <div class="h-56 w-full shrink-0 animate-pulse rounded-xl border border-border bg-surface sm:w-72" />
-                  ))}
+            <For each={[0, 1]}>
+              {() => (
+                <div>
+                  <div class="mb-4 h-4 w-24 animate-pulse rounded bg-muted/10" />
+                  <div class="-mx-6 flex gap-4 overflow-hidden px-6">
+                    <For each={[0, 1, 2]}>
+                      {() => (
+                        <div class="h-56 w-full shrink-0 animate-pulse rounded-xl border border-border bg-surface sm:w-72" />
+                      )}
+                    </For>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )}
+            </For>
           </div>
         )}
 
@@ -264,9 +238,7 @@ export default function App() {
                   </div>
                   <div class="-mx-6 flex snap-x gap-4 overflow-x-auto px-6 pt-2 pb-2">
                     <For each={shelf.apps}>
-                      {(app) => (
-                        <AppTile app={app} telemetry={telemetry()} />
-                      )}
+                      {(app) => <AppTile app={app} telemetry={telemetry()} />}
                     </For>
                   </div>
                 </section>
@@ -281,7 +253,7 @@ export default function App() {
                 {query() && (
                   <button
                     type="button"
-                    onclick={() => setQuery("")}
+                    onClick={() => setQuery("")}
                     class="mt-3 text-sm font-medium text-accent underline-offset-4 hover:underline"
                   >
                     Clear search
