@@ -1,4 +1,4 @@
-import { type Component, type JSX } from "solid-js";
+import { For, type Component, type JSX } from "solid-js";
 import type { App, AppStatus } from "@/types/content";
 import {
   evaluateAppCompatibility,
@@ -99,11 +99,13 @@ const TileContent: Component<{ app: App; telemetry: GpuTelemetry }> = (
       {/* Tags — featured tiles only, keeps small tiles quiet */}
       {size() === "featured" && props.app.tags && (
         <div class="mt-3 flex flex-wrap gap-2">
-          {props.app.tags.map((tag) => (
-            <span class="rounded-full bg-accent/10 px-2.5 py-0.5 font-mono text-xs font-medium text-accent">
-              {tag}
-            </span>
-          ))}
+          <For each={props.app.tags}>
+            {(tag) => (
+              <span class="rounded-full bg-accent/10 px-2.5 py-0.5 font-mono text-xs font-medium text-accent">
+                {tag}
+              </span>
+            )}
+          </For>
         </div>
       )}
 

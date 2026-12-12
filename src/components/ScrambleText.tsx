@@ -21,9 +21,7 @@ export function ScrambleText(props: Props) {
     (typeof window === "undefined" ||
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  const [display, setDisplay] = createSignal(
-    shouldPlay() ? "" : props.text,
-  );
+  const [display, setDisplay] = createSignal("");
   let el!: HTMLSpanElement;
   let raf = 0;
 
@@ -45,7 +43,8 @@ export function ScrambleText(props: Props) {
       let out = props.text.slice(0, resolved);
       for (let i = resolved; i < props.text.length; i++) {
         const ch = props.text[i];
-        out += ch === " " ? " " : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        out +=
+          ch === " " ? " " : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
       }
       setDisplay(out);
       raf = requestAnimationFrame(tick);
@@ -55,7 +54,6 @@ export function ScrambleText(props: Props) {
 
   onMount(() => {
     if (!shouldPlay()) {
-      setDisplay(props.text);
       return;
     }
     if (!("IntersectionObserver" in window)) {
@@ -92,7 +90,7 @@ export function ScrambleText(props: Props) {
 
   return (
     <span ref={el} aria-label={props.text}>
-      <span aria-hidden="true">{display()}</span>
+      <span aria-hidden="true">{shouldPlay() ? display() : props.text}</span>
     </span>
   );
 }
